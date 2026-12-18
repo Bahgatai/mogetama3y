@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طلبات الصيانة | مجتمعي</title>
+<link rel="manifest" href="/mogetama3y/manifest.webmanifest">
+<style>
+  :root{
+    --ink:#223b32; --muted:#7a867d; --green:#174d41; --community:#256650;
+    --accent:#d9e5c9; --border:#e4e8e0; --paper:#fbfcf9; --bg:#f4f6f1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:32px}
+  header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+  .bar{max-width:560px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  .brand{font-weight:700;font-size:19px;color:var(--green)}
+  .brand small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+  .spacer{flex:1}
+  .back{font-size:13px;color:var(--community);text-decoration:none;border:1px solid var(--border);padding:6px 10px;border-radius:9px}
+  main{max-width:560px;margin:0 auto;padding:16px}
+  h1{font-size:17px;margin-bottom:4px}
+  .sub{font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:14px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px}
+  input,textarea,select{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  textarea{min-height:74px;resize:vertical}
+  button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;font-size:14px}
+  .primary{background:var(--green);color:#fff;padding:11px 16px;width:100%;font-weight:700}
+  .primary:disabled{opacity:.5}
+  .req{background:#fff;border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:10px}
+  .req h3{font-size:14.5px;line-height:1.5;margin-bottom:4px}
+  .req p{font-size:13px;color:#4c5b52;line-height:1.65}
+  .meta{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .chip{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700}
+  .s-new{background:#fdf0d5;color:#8a5b12}
+  .s-in_progress{background:#dcebe4;color:#1d5c46}
+  .s-done{background:#d9e5c9;color:#2c5233}
+  .s-closed{background:#e9ece7;color:#6b7a70}
+  .actions{display:flex;gap:8px;margin-top:10px}
+  .actions button{font-size:12.5px;padding:7px 11px;background:var(--accent);color:var(--green);font-weight:700}
+  .actions .ghost{background:#fff;border:1px solid var(--border);color:#5a6b60;font-weight:400}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:14px}
+  .err{background:#fdecec;color:#8a2f2f;border:1px solid #f3cfcf;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:10px}
+  .ok{background:#e8f2ea;color:#22573b;border:1px solid #cfe4d5;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:10px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">طلبات الصيانة<small>مجتمعي · مساحة تجمع ناسك</small></div>
+    <div class="spacer"></div>
+    <a class="back" id="backLink" href="/mogetama3y/">رجوع للمجتمع</a>
+  </div>
+</header>
+
+<main>
+  <div id="msg"></div>
+
+  <div id="noSession" class="card hide">
+    <h1>محتاج تسجيل دخول</h1>
+    <p class="sub">الطلبات بتظهر لأعضاء المجتمع بس. ادخل بكود على إيميلك الأول.</p>
+    <a class="back" href="/mogetama3y/?login=1">دخول</a>
+  </div>
+
+  <div id="app" class="hide">
+    <h1 id="cName">طلبات الصيانة</h1>
+    <p class="sub">أي ساكن يفتح طلب، وكل سكان المجتمع بيشوفوه، وحالته بتتغير لما حد يشتغل عليه.</p>
+
+    <div class="card">
+      <label for="title">طلب جديد</label>
+      <input id="title" maxlength="120" placeholder="إيه المشكلة؟ مثال: تسريب مياه في سلم عمارة ٥">
+      <textarea id="body" maxlength="1000" placeholder="تفاصيل إضافية (اختياري): الدور، المكان، امتى بدأت"></textarea>
+      <button class="primary" id="submit">ابعت الطلب للسكان</button>
+    </div>
+
+    <div id="list"></div>
+    <p class="note">الطلبات بتوصل لكل سكان المجتمع. الرسايل مش مشفرة من طرف لطرف، ومحدش من بره المجتمع بيشوفها.</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  var API = 'https://vdfjwqpupnvplnszenfn.supabase.co';
+  var KEY = 'sb_publishable_XJAjrirx-qzebMEdhkV51w_eX3LBlwG';
+  var STORE = 'sb-vdfjwqpupnvplnszenfn-auth-token';
+  var STATUS = {new:'جديد', in_progress:'شغال عليه', done:'خلص', closed:'اتقفل'};
+  var state = {session:null, community:null, role:null, requests:[], names:{}};
+
+  function $(id){ return document.getElementById(id); }
+  function msg(text, kind){
+    var m = $('msg');
+    if(!text){ m.innerHTML=''; return; }
+    m.innerHTML = '<div class="'+(kind==='err'?'err':'ok')+'">'+text+'</div>';
+    if(kind!=='err') setTimeout(function(){ if(m.innerHTML.indexOf(text)>-1) m.innerHTML=''; }, 4000);
+  }
+
+  function readSession(){
+    try{
+      var raw = localStorage.getItem(STORE);
+      if(!raw) return null;
+      var s = JSON.parse(raw);
+      if(s && s.currentSession) s = s.currentSession;
+      if(!s || !s.access_token) return null;
+      return s;
+    }catch(e){ return null; }
+  }
+
+  async function saveSession(s){
+    localStorage.setItem(STORE, JSON.stringify(s));
+    state.session = s;
+  }
+
+  async function refresh(){
+    var s = state.session;
+    if(!s || !s.refresh_token) return false;
+    var r = await fetch(API+'/auth/v1/token?grant_type=refresh_token',{
+      method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:s.refresh_token})
+    });
+    if(!r.ok) return false;
+    var j = await r.json();
+    if(!j.access_token) return false;
+    await saveSession(j);
+    return true;
+  }
+
+  async function api(path, opts, retry){
+    opts = opts || {};
+    opts.headers = Object.assign({
+      'apikey':KEY, 'Authorization':'Bearer '+state.session.access_token, 'Content-Type':'application/json'
+    }, opts.headers||{});
+    var r = await fetch(API+'/rest/v1/'+path, opts);
+    if(r.status===401 && !retry){
+      if(await refresh()) return api(path, opts, true);
+    }
+    if(!r.ok){
+      var t = await r.text();
+      throw new Error(t);
+    }
+    var txt = await r.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  function when(iso){
+    try{
+      return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(iso));
+    }catch(e){ return ''; }
+  }
+
+  function esc(s){
+    return String(s||'').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  async function boot(){
+    state.session = readSession();
+    if(!state.session){ $('noSession').classList.remove('hide'); return; }
+    if(state.session.expires_at && state.session.expires_at*1000 < Date.now()+60000){
+      await refresh();
+    }
+    $('app').classList.remove('hide');
+    var uid = state.session.user.id;
+    var members = await api('res_members?select=community_id,role&user_id=eq.'+uid);
+    if(!members || !members.length){
+      $('app').classList.add('hide');
+      $('noSession').classList.remove('hide');
+      $('noSession').innerHTML = '<h1>مش عضو في مجتمع</h1><p class="sub">اطلب دعوة من مؤسس المجتمع، أو اعمل مجتمع جديد من التطبيق.</p><a class="back" href="/mogetama3y/">رجوع</a>';
+      return;
+    }
+    var params = new URLSearchParams(location.search);
+    var wanted = params.get('c');
+    var pick = members.filter(function(m){ return m.community_id===wanted; })[0] || members[0];
+    state.community = pick.community_id;
+    state.role = pick.role;
+    var cs = await api('res_communities?select=id,name&id=eq.'+state.community);
+    if(cs && cs[0]) $('cName').textContent = 'طلبات صيانة · ' + cs[0].name;
+    $('backLink').href = '/mogetama3y/';
+    await load();
+    setInterval(load, 15000);
+  }
+
+  async function load(){
+    if(!state.community) return;
+    try{
+      var rows = await api('res_requests?select=id,title,body,status,author_id,created_at,updated_at&community_id=eq.'+state.community+'&order=created_at.desc&limit=100');
+      state.requests = rows || [];
+      var ids = state.requests.map(function(r){ return r.author_id; }).filter(function(v,i,a){ return a.indexOf(v)===i; });
+      if(ids.length){
+        var ps = await api('res_profiles?select=id,name&id=in.('+ids.join(',')+')');
+        (ps||[]).forEach(function(p){ state.names[p.id]=p.name; });
+      }
+      render();
+    }catch(e){ msg('مش عارف أجيب الطلبات دلوقتي. جرّب تحديث الصفحة.', 'err'); }
+  }
+
+  function render(){
+    var uid = state.session.user.id;
+    var canManageAll = state.role === 'owner';
+    if(!state.requests.length){
+      $('list').innerHTML = '<div class="empty">مفيش طلبات لسه. أول طلب يفتحه أي ساكن هيظهر هنا لكل الجيران.</div>';
+      return;
+    }
+    $('list').innerHTML = state.requests.map(function(r){
+      var mine = r.author_id === uid;
+      var can = mine || canManageAll;
+      var name = state.names[r.author_id] || 'ساكن';
+      var next = r.status==='new' ? {to:'in_progress', label:'ابدأ التنفيذ'}
+               : r.status==='in_progress' ? {to:'done', label:'تم التنفيذ'}
+               : r.status==='done' ? {to:'closed', label:'اقفل الطلب'}
+               : {to:'new', label:'رجّعه جديد'};
+      return '<div class="req">'
+        + '<h3>'+esc(r.title)+'</h3>'
+        + (r.body ? '<p>'+esc(r.body)+'</p>' : '')
+        + '<div class="meta"><span class="chip s-'+r.status+'">'+STATUS[r.status]+'</span><span>'+esc(name)+'</span><span>·</span><span>'+when(r.created_at)+'</span></div>'
+        + (can ? '<div class="actions"><button data-id="'+r.id+'" data-to="'+next.to+'">'+next.label+'</button></div>' : '')
+        + '</div>';
+    }).join('');
+    Array.prototype.forEach.call($('list').querySelectorAll('button[data-id]'), function(b){
+      b.addEventListener('click', function(){ setStatus(b.getAttribute('data-id'), b.getAttribute('data-to'), b); });
+    });
+  }
+
+  async function setStatus(id, to, btn){
+    btn.disabled = true;
+    try{
+      var rows = await api('res_requests?id=eq.'+id, {
+        method:'PATCH',
+        headers:{'Prefer':'return=representation'},
+        body:JSON.stringify({status:to, updated_at:new Date().toISOString()})
+      });
+      if(!rows || !rows.length){
+        msg('مش مسموح تغيّر حالة الطلب ده. الحالة بيتغيرها اللي فتح الطلب أو مؤسس المجتمع.', 'err');
+        btn.disabled = false;
+        return;
+      }
+      msg('الحالة اتغيرت لـ«'+STATUS[to]+'».');
+      await load();
+    }catch(e){
+      msg('مش عارف أغير الحالة دلوقتي.', 'err');
+      btn.disabled = false;
+    }
+  }
+
+  $('submit').addEventListener('click', async function(){
+    var t = $('title').value.trim();
+    var b = $('body').value.trim();
+    if(t.length < 3){ msg('اكتب المشكلة في سطر واحد على الأقل.', 'err'); return; }
+    var btn = $('submit'); btn.disabled = true;
+    try{
+      await api('res_requests', {
+        method:'POST',
+        headers:{'Prefer':'return=representation'},
+        body:JSON.stringify({community_id:state.community, author_id:state.session.user.id, title:t, body:b})
+      });
+      $('title').value=''; $('body').value='';
+      msg('الطلب اتفتح وظهر لكل سكان المجتمع.');
+      await load();
+    }catch(e){
+      msg('مش عارف أفتح الطلب دلوقتي.', 'err');
+    }
+    btn.disabled = false;
+  });
+
+  boot().catch(function(){ msg('حصلت مشكلة في التحميل. جرّب تحديث الصفحة.', 'err'); });
+})();
+</script>
+</body>
+</html>
